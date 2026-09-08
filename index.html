@@ -572,8 +572,10 @@
                         return slotDateTime >= now; // Only filter out past slots
                     }
 
-                    // For other available slots, filter out those within 4 hours
-                    return slotDateTime >= fourHoursFromNow;
+                    // Keep future slots scheduled for today visible so an available
+                    // same-day slot cannot make the whole day appear full.
+                    const isToday = slotDateTime.toDateString() === now.toDateString();
+                    return slotDateTime >= now && (isToday || slotDateTime >= fourHoursFromNow);
                 });
 
                 // Use filtered slots for the rest of the function
