@@ -567,15 +567,17 @@
                         return slotDateTime >= now; // Only filter out past booked slots
                     }
 
-                    // Keep regular office hours always open (exempt from 4-hour rule)
-                    if (isRegularOfficeHours(slot)) {
+                    const isZoom = normalizeLocation(slot.location) === 'zoom';
+
+                    // Keep in-person regular office hours always open (exempt from 4-hour rule)
+                    if (!isZoom && isRegularOfficeHours(slot)) {
                         return slotDateTime >= now; // Only filter out past slots
                     }
 
-                    // Keep future slots scheduled for today visible so an available
-                    // same-day slot cannot make the whole day appear full.
+                    // Keep future in-person slots today visible, but preserve the
+                    // four-hour notice requirement for Zoom attendees.
                     const isToday = slotDateTime.toDateString() === now.toDateString();
-                    return slotDateTime >= now && (isToday || slotDateTime >= fourHoursFromNow);
+                    return slotDateTime >= now && (!isZoom && isToday || slotDateTime >= fourHoursFromNow);
                 });
 
                 // Use filtered slots for the rest of the function
