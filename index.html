@@ -314,6 +314,7 @@
         <div class="info-box">
             <p><strong>Meeting Duration:</strong> Generally 15 - 30 minutes. If you need more time, reserve two consecutive slots.</p>
             <p><strong>How to book:</strong> Click an available time slot below to open the booking form.</p>
+            <p><strong>Booking window:</strong> Appointments can be booked up to two weeks from today. To book more than two weeks out, use the request button below.</p>
             <p><strong>Location:</strong> Each slot is either <em>by Zoom</em> or <em>in LT 713</em> as shown below. If relevant, a <strong>Zoom Link</strong> will be provided in the confirmation email.</p>
             <p><strong>Confirmation:</strong> You will receive an email with meeting details after booking.</p>
             <p><strong>Request a time outside posted hours:</strong> Use the <a href="#request-box">request form below</a> to send a request to Dr. Skopyk. You must use your @binghamton.edu address.</p>
@@ -327,7 +328,7 @@
 
         <div id="request-box" class="request-box">
             <h2>Request a time outside posted hours</h2>
-            <p>Ask for a timing window not listed in the regular schedule. Click below to open the request form.</p>
+            <p>Use the request button to ask for a time not listed below, including appointments more than two weeks from today.</p>
             <button id="request-open" class="book-button" type="button">Request outside posted hours</button>
             <div id="request-message" class="request-message"></div>
         </div>
@@ -549,6 +550,8 @@
                 // Get current time in user's local timezone
                 const now = new Date();
                 const fourHoursFromNow = new Date(now.getTime() + (4 * 60 * 60 * 1000));
+                const twoWeeksFromNow = new Date(now);
+                twoWeeksFromNow.setDate(twoWeeksFromNow.getDate() + 14);
 
                 // Filter slots to exclude those within 4 hours from current time
                 // BUT keep booked slots for display purposes (to show "day full" message)
@@ -560,6 +563,11 @@
                     // If parsing fails, keep the slot (fail open)
                     if (!slotDateTime) {
                         return true;
+                    }
+
+                    // Regular bookings are limited to the next two weeks.
+                    if (slotDateTime > twoWeeksFromNow) {
+                        return false;
                     }
 
                     // Always keep booked slots (for display purposes)
