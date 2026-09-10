@@ -552,6 +552,7 @@
                 const fourHoursFromNow = new Date(now.getTime() + (4 * 60 * 60 * 1000));
                 const twoWeeksFromNow = new Date(now);
                 twoWeeksFromNow.setDate(twoWeeksFromNow.getDate() + 14);
+                twoWeeksFromNow.setHours(23, 59, 59, 999);
 
                 // Filter slots to exclude those within 4 hours from current time
                 // BUT keep booked slots for display purposes (to show "day full" message)
