@@ -552,6 +552,8 @@
                 const fourHoursFromNow = new Date(now.getTime() + (4 * 60 * 60 * 1000));
                 const twoWeeksFromNow = new Date(now);
                 twoWeeksFromNow.setDate(twoWeeksFromNow.getDate() + 14);
+                const daysUntilFriday = (5 - twoWeeksFromNow.getDay() + 7) % 7;
+                twoWeeksFromNow.setDate(twoWeeksFromNow.getDate() + daysUntilFriday);
                 twoWeeksFromNow.setHours(23, 59, 59, 999);
 
                 // Filter slots to exclude those within 4 hours from current time
