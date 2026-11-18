@@ -39,6 +39,53 @@ function doGet(e) {
     const name = e.parameter.name;
     const email = e.parameter.email;
 
+    if ((e.parameter.action || '').toLowerCase() === 'request') {
+      const preference = e.parameter.preference || '';
+      const notes = e.parameter.notes || '';
+
+      if (!name || !email) {
+        return ContentService.createTextOutput('Missing required parameters')
+          .setMimeType(ContentService.MimeType.TEXT);
+      }
+
+      if (!/@binghamton\.edu$/i.test(email)) {
+        return ContentService.createTextOutput('Please use a @binghamton.edu email address')
+          .setMimeType(ContentService.MimeType.TEXT);
+      }
+
+      const formSheet = ss.getSheetByName('Form Responses 1');
+      if (formSheet) {
+        formSheet.appendRow([
+          new Date(),
+          email,
+          'Request outside posted hours',
+          name,
+          email,
+          preference,
+          notes
+        ]);
+      }
+
+      MailApp.sendEmail({
+        to: 'bskopyk@binghamton.edu',
+        subject: '📩 Office Hours Request Outside Posted Hours',
+        htmlBody: `
+          <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
+            <h2 style="color: #667eea;">Office Hours Request</h2>
+            <p><strong>Name:</strong> ${name}</p>
+            <p><strong>Email:</strong> ${email}</p>
+            <p><strong>Preferred time window:</strong> ${preference || 'None provided'}</p>
+            <p><strong>Notes:</strong><br>${notes ? notes.replace(/\n/g, '<br>') : 'None'}</p>
+            <p>Please reply directly to ${email}.</p>
+          </div>
+        `,
+        noReply: true
+      });
+
+      return ContentService.createTextOutput('Success')
+        .setMimeType(ContentService.MimeType.TEXT);
+    }
+
     if (!slotKey || !name || !email) {
       return ContentService.createTextOutput('Missing required parameters')
         .setMimeType(ContentService.MimeType.TEXT);
