@@ -617,8 +617,16 @@
                         return slotDateTime >= now; // Only filter out past booked slots
                     }
 
-                    // Keep regular office hours always open (exempt from 4-hour rule)
-                    if (isRegularOfficeHours(slot)) {
+                    // November 30's regular hours were rescheduled to 9:30–11:00 AM on Zoom.
+                    const isRescheduledOfficeHours = normalizeLocation(slot.location) === 'zoom'
+                        && slotDateTime.getUTCFullYear() === 2026
+                        && slotDateTime.getUTCMonth() === 10
+                        && slotDateTime.getUTCDate() === 30
+                        && slotDateTime.getUTCHours() * 60 + slotDateTime.getUTCMinutes() >= 570
+                        && slotDateTime.getUTCHours() * 60 + slotDateTime.getUTCMinutes() < 660;
+
+                    // Regular and rescheduled office hours are exempt from the four-hour rule.
+                    if (isRegularOfficeHours(slot) || isRescheduledOfficeHours) {
                         return slotDateTime >= now; // Only filter out past slots
                     }
 
