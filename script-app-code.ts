@@ -105,7 +105,7 @@ function doGet(e) {
 
       if (rowKey === normalizedSlotKey) {
         // Check if already booked
-        if (status && status.toLowerCase() === 'booked') {
+        if ((status && status.toLowerCase() === 'booked') || isSlotStarted(row[0], rowTime)) {
           return ContentService.createTextOutput('Slot not available')
             .setMimeType(ContentService.MimeType.TEXT);
         }
@@ -243,6 +243,17 @@ function createGoogleCalendarLink(dateValue, timeStr, location, studentName) {
 }
 
 // Helper functions
+function isSlotStarted(dateValue, timeStr) {
+  const date = new Date(dateValue);
+  const time = normalizeTime(timeStr);
+  if (isNaN(date.getTime()) || !/^\d{2}:\d{2}$/.test(time)) return true;
+
+  const timezone = Session.getScriptTimeZone();
+  const slotStart = `${Utilities.formatDate(date, timezone, 'yyyy-MM-dd')} ${time}`;
+  const now = Utilities.formatDate(new Date(), timezone, 'yyyy-MM-dd HH:mm');
+  return slotStart <= now;
+}
+
 function formatDate(dateValue) {
   if (!dateValue) return '';
   const date = new Date(dateValue);
