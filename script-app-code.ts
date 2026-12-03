@@ -105,7 +105,7 @@ function doGet(e) {
 
       if (rowKey === normalizedSlotKey) {
         // Check if already booked
-        if ((status && status.toLowerCase() === 'booked') || isSlotStarted(row[0], rowTime)) {
+        if ((status && status.toLowerCase() === 'booked') || isSlotStarted(rowDate, rowTime)) {
           return ContentService.createTextOutput('Slot not available')
             .setMimeType(ContentService.MimeType.TEXT);
         }
@@ -243,13 +243,24 @@ function createGoogleCalendarLink(dateValue, timeStr, location, studentName) {
 }
 
 // Helper functions
-function isSlotStarted(dateValue, timeStr) {
-  const date = new Date(dateValue);
+// The sheet's year is unreliable (the page ignores it too), so infer it from
+// the current date, using the nearest year to today like index.html does.
+function isSlotStarted(dateStr, timeStr) {
+  const dateMatch = String(dateStr).trim().match(/^([A-Za-z]{3})\w*\s+(\d{1,2})$/);
   const time = normalizeTime(timeStr);
-  if (isNaN(date.getTime()) || !/^\d{2}:\d{2}$/.test(time)) return true;
+  const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  const month = dateMatch ? months.indexOf(dateMatch[1].toLowerCase()) : -1;
+  if (month < 0 || !/^\d{2}:\d{2}$/.test(time)) return true;
 
   const timezone = Session.getScriptTimeZone();
-  const slotStart = `${Utilities.formatDate(date, timezone, 'yyyy-MM-dd')} ${time}`;
+  const nowParts = Utilities.formatDate(new Date(), timezone, 'yyyy-M-HH:mm').split('-');
+  let year = Number(nowParts[0]);
+  const nowMonth = Number(nowParts[1]) - 1;
+  if (month - nowMonth > 6) year--;
+  if (nowMonth - month > 6) year++;
+
+  const pad = n => String(n).padStart(2, '0');
+  const slotStart = `${year}-${pad(month + 1)}-${pad(dateMatch[2])} ${time}`;
   const now = Utilities.formatDate(new Date(), timezone, 'yyyy-MM-dd HH:mm');
   return slotStart <= now;
 }
